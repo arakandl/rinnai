@@ -1,0 +1,21 @@
+[Unit]
+Description=Rinnai ECO ONE ECHONET Lite Monitoring & Loopback Control Server
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=youruser
+Group=youruser
+WorkingDirectory=/path/to/rinai
+EnvironmentFile=/path/to/rinai/.env
+Environment=PYTHONPATH=/path/to/rinai/src
+Environment=PYTHONUNBUFFERED=1
+# Replace 192.0.2.42/32 and vlan10 with your dedicated secondary IP and interface.
+ExecStartPre=+/usr/sbin/ip addr replace 192.0.2.42/32 dev vlan10
+ExecStart=/usr/bin/python3 -m rinai_app
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
